@@ -1,0 +1,13 @@
+txId,accountFrom,accountTo,amount,currency,txType,shouldFail,description
+CTT-001,OPERATING,PAYROLL,2400.00,USD,TRANSFER,false,Biweekly payroll funding
+CTT-002,OPERATING,VENDORS,685.50,USD,INVOICE,false,Packaging supplier invoice
+CTT-003,RESERVE,OPERATING,1500.00,USD,TRANSFER,false,Operating cash top-up
+CTT-004,OPERATING,VENDORS,89.95,USD,INVOICE,true,Simulated invoice posting failure
+CTT-005,OPERATING,RESERVE,375.00,USD,TRANSFER,false,Daily reserve sweep
+CTT-006,VENDORS,OPERATING,42.75,USD,REFUND,false,Returned inventory credit
+CTT-007,OPERATING,VENDORS,289.00,USD,INVOICE,false,"Office supplies, May order"
+CTT-008,PAYROLL,OPERATING,125.00,USD,REFUND,true,Simulated payroll adjustment failure
+CTT-009,OPERATING,PAYROLL,920.00,USD,TRANSFER,false,Contractor payroll funding
+CTT-010,RESERVE,OPERATING,250.00,USD,TRANSFER,false,Petty cash replenishment
+CTT-011,VENDORS,RESERVE,76.20,USD,REFUND,false,Duplicate freight charge credit
+CTT-012,OPERATING,VENDORS,310.40,USD,INVOICE,false,Equipment maintenance invoice

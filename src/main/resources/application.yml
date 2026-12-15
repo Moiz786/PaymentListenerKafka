@@ -1,0 +1,79 @@
+server:
+  address: ${SERVER_ADDRESS:127.0.0.1}
+spring:
+  ai:
+    model:
+      embedding: none
+    openai:
+      base-url: ${OPENAI_BASE_URL:https://api.openai.com}
+      api-key: ${OPENAI_API_KEY:local}
+      chat:
+        completions-path: ${OPENAI_COMPLETIONS_PATH:/v1/chat/completions}
+        options:
+          model: ${OPENAI_MODEL:gpt-4o-mini}
+    retry:
+      max-attempts: 1
+  http:
+    client:
+      connect-timeout: ${AI_CONNECT_TIMEOUT:2s}
+      read-timeout: ${AI_READ_TIMEOUT:8s}
+      redirects: dont-follow
+  datasource:
+    url: jdbc:h2:mem:txdb;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: create-drop
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      acks: all
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      properties:
+        delivery.timeout.ms: 10000
+        request.timeout.ms: 5000
+        max.block.ms: 10000
+    consumer:
+      group-id: ${KAFKA_GROUP_ID:payment-ledger-demo}
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+    listener:
+      ack-mode: record
+      auto-startup: false
+app:
+  ai:
+    enabled: ${AI_ENABLED:false}
+  kafka:
+    embedded: ${KAFKA_EMBEDDED:true}
+    topic: ${KAFKA_TOPIC:payment.transactions}
+    dlq: ${KAFKA_DLQ:payment.transactions.DLT}
+resilience4j:
+  circuitbreaker:
+    instances:
+      transactionAi:
+        sliding-window-size: 4
+        minimum-number-of-calls: 2
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+        permitted-number-of-calls-in-half-open-state: 1
+      transactions:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 4
+        minimum-number-of-calls: 4
+        failure-rate-threshold: 75
+        wait-duration-in-open-state: 30s
+        automatic-transition-from-open-to-half-open-enabled: true
+        permitted-number-of-calls-in-half-open-state: 1
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics
+logging:
+  level:
+    kafka: WARN
+    org.apache.kafka: WARN
+    org.springframework.kafka: WARN

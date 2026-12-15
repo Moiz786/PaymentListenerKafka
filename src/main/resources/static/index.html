@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Payment Ledger</title>
+    <link rel="stylesheet" href="/dashboard.css">
+    <script src="/dashboard.js" defer></script>
+</head>
+<body>
+<main>
+    <header>
+        <div><p class="eyebrow">Kafka · H2</p><h1>Payment Ledger</h1></div>
+        <p id="connection" aria-live="polite">Connecting…</p>
+    </header>
+    <section class="metrics" aria-label="Transaction metrics">
+        <div><span>Produced</span><strong id="produced">—</strong></div>
+        <div><span>Consumed</span><strong id="consumed">—</strong></div>
+        <div><span>Committed</span><strong id="committed">—</strong></div>
+        <div><span>Failed / rolled back</span><strong id="failed">—</strong></div>
+        <div><span>Blocked by circuit</span><strong id="blocked">—</strong></div>
+    </section>
+    <section class="panel circuit" aria-labelledby="circuit-title">
+        <div>
+            <h2 id="circuit-title">Circuit breaker</h2>
+            <p id="circuit-state" class="state" aria-live="polite">Connecting…</p>
+            <p class="muted">While open, the listener sends incoming events to the dead-letter topic without attempting a transfer.</p>
+        </div>
+        <div class="actions">
+            <button type="button" data-circuit="open">Trip circuit</button>
+            <button type="button" data-circuit="probe" title="Allow the next event to test recovery">Allow one probe</button>
+            <button type="button" data-circuit="reset">Reset circuit</button>
+        </div>
+    </section>
+    <p id="action-status" role="status"></p>
+    <section class="panel" aria-labelledby="triage-title">
+        <h2 id="triage-title">Transaction triage</h2>
+        <form id="triage-form" class="triage-form">
+            <label>Operations question
+                <input name="question" required maxlength="500" placeholder="Why did CTT-004 fail?">
+            </label>
+            <label>Transaction or CTT ID (optional)
+                <input name="reference" maxlength="80" pattern="[A-Za-z0-9_\\-]{1,80}" placeholder="CTT-004">
+            </label>
+            <button type="submit" class="primary" id="ask-triage">Ask assistant</button>
+        </form>
+        <div id="triage-result" class="triage-result" hidden>
+            <p id="triage-status" class="muted" role="status"></p>
+            <p id="triage-answer"></p>
+            <ul id="triage-evidence"></ul>
+        </div>
+    </section>
+    <div class="columns">
+        <section class="panel">
+            <h2>Sample transactions</h2>
+            <div class="actions">
+                <button type="button" id="load-samples">Reload CSV rows</button>
+                <button type="button" id="publish-selected" disabled>Publish selected</button>
+                <button type="button" id="publish-all" class="primary" disabled>Publish all</button>
+            </div>
+            <div class="scroll sample-scroll">
+                <table>
+                    <thead><tr><th><input type="checkbox" id="select-all" aria-label="Select all sample rows"></th>
+                        <th scope="col">Description</th><th scope="col">Route</th><th scope="col">Amount</th><th scope="col">Simulate</th></tr></thead>
+                    <tbody id="samples"></tbody>
+                </table>
+            </div>
+        </section>
+        <section class="panel">
+            <h2>Custom transaction</h2>
+            <form id="transfer">
+                <label>From<select name="accountFrom" required></select></label>
+                <label>To<select name="accountTo" required></select></label>
+                <label>Amount<input name="amount" type="number" step="0.01" min="0.01" max="999999999999.99" value="25.00" required></label>
+                <label>Currency<input name="currency" pattern="[A-Z]{3}" maxlength="3" value="USD" required></label>
+                <label>Type<select name="txType"><option>TRANSFER</option><option>INVOICE</option><option>REFUND</option></select></label>
+                <label class="wide">Description<input name="description" maxlength="240" value="Manual test transfer" required></label>
+                <label class="check wide"><input type="checkbox" name="shouldFail"> Simulate failure after writing to H2</label>
+                <button type="submit" class="primary wide" id="send-transfer" disabled>Publish transaction</button>
+            </form>
+        </section>
+    </div>
+    <section class="panel">
+        <h2>Account balances</h2>
+        <div class="balances" id="balances"></div>
+    </section>
+    <section class="panel">
+        <h2>Recent committed transactions</h2>
+        <div class="scroll"><table>
+            <thead><tr><th scope="col">Transaction ID</th><th scope="col">Route</th><th scope="col">Amount</th><th scope="col">Type</th><th scope="col">Description</th><th scope="col">Time</th></tr></thead>
+            <tbody id="ledger"></tbody>
+        </table></div>
+    </section>
+    <section class="panel">
+        <h2>Recent audit records</h2>
+        <p class="muted">Processing attempts are recorded in an independent transaction and survive a transfer rollback.</p>
+        <div class="scroll"><table>
+            <thead><tr><th scope="col">Transaction ID</th><th scope="col">Action</th><th scope="col">Time</th></tr></thead>
+            <tbody id="audits"></tbody>
+        </table></div>
+    </section>
+</main>
+</body>
+</html>
